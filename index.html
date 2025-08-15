@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corretor de Redação</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --primary-color: #6a1b9a;
+            --secondary-color: #e1bee7;
+            --border-color: #e0e0e0;
+            --text-color: #333;
+            --secondary-text-color: #666;
+            --positive-color: #28a745;
+            --positive-dark-color: #1e7e34;
+            --negative-color: #dc3545;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            width: 90%;
+            max-width: 1200px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            background-color: var(--bg-color);
+            align-items: flex-start;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .card-header .step-number {
+            width: 32px;
+            height: 32px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--text-color);
+        }
+
+        .tab-menu {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab-menu button {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--secondary-text-color);
+            transition: all 0.3s ease;
+            position: relative;
+            top: 2px;
+        }
+
+        .tab-menu button.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-group input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        .file-upload-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .file-upload-label {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            border-radius: 9999px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .file-upload-label:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .file-info-text {
+            display: flex;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: var(--secondary-text-color);
+        }
+
+        .file-info-text button {
+            background: none;
+            border: none;
+            color: var(--negative-color);
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--positive-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .submit-button:not([disabled]):hover {
+            background-color: var(--positive-dark-color);
+        }
+
+        .submit-button[disabled] {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            color: var(--negative-color);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .corrected-text-panel {
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .corrected-text-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            text-align: left;
+            white-space: pre-wrap;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-animation {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Estilos da aba "Minhas Redações" */
+        .essay-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .essay-list li {
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            margin-bottom: 8px;
+            transition: background-color 0.2s;
+        }
+        .essay-list li:hover {
+            background-color: #f0f0f0;
+        }
+        .essay-detail button {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Main Application Header -->
+        <header style="grid-column: 1 / span 2; display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid #ddd; margin-bottom: 1rem;">
+            <h1 style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);">Correção de Redação</h1>
+        </header>
+
+        <!-- Tab menu -->
+        <div class="tab-menu" style="grid-column: 1 / span 2;">
+            <button id="tab-new" class="active">Nova Correção</button>
+            <button id="tab-my">Minhas Redações</button>
+        </div>
+
+        <!-- Conteúdo das abas -->
+        <div id="new-correction-tab" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; grid-column: 1 / span 2;">
+            <!-- Lado Esquerdo: Enviar Redação -->
+            <div class="card flex flex-col">
+                <h3 style="font-size: 1.25rem; font-weight: bold; color: var(--text-color); margin-bottom: 1rem;">Enviar Redação</h3>
+                <!-- Campo de tema da redação -->
+                <div class="input-group">
+                    <label for="theme-input">Tema da Redação <span style="color: var(--negative-color);">*</span></label>
+                    <input type="text" id="theme-input" placeholder="Digite o tema da redação..." />
+                </div>
+                <!-- Campo de upload de arquivo -->
+                <div class="input-group">
+                    <label for="file-upload-input">Arquivo (PDF ou Imagem) <span style="color: var(--negative-color);">*</span></label>
+                    <input type="file" id="file-upload-input" accept=".pdf,.docx,.txt,image/*" style="display: none;" />
+                    <label for="file-upload-input" class="file-upload-label">Escolher arquivo</label>
+                    <div id="file-info-container" class="file-info-text"></div>
+                </div>
+                <!-- Botão de envio -->
+                <button id="submit-button" class="submit-button" disabled>Enviar para correção</button>
+                <div id="error-message" class="error-message" style="display: none;"></div>
+            </div>
+
+            <!-- Lado Direito: Texto Corrigido -->
+            <div class="card corrected-text-panel">
+                <h3 style="font-size: 1.25rem; font-weight: bold; color: var(--positive-color); margin-bottom: 1rem;">Texto Corrigido</h3>
+                <div id="corrected-text-content" class="corrected-text-content">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="color: #ccc;">
+                        <path d="M9 12h6m-6 4h6m-5 4h4a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2z"></path>
+                    </svg>
+                    <p style="text-align: center; color: var(--secondary-text-color);">Envie uma redação para ver o resultado da correção aqui.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="my-essays-tab" style="display: none; grid-column: 1 / span 2;">
+            <div class="card essay-list" id="essay-list-container">
+                <h3 style="font-size: 1.25rem; font-weight: bold; color: var(--text-color); margin-bottom: 1rem;">Minhas Redações</h3>
+                <p id="no-essays-message" style="color: var(--secondary-text-color);">Nenhuma redação enviada ainda.</p>
+                <ul id="essays-list"></ul>
+            </div>
+            <div class="card essay-detail" id="essay-detail-container" style="display: none;">
+                <button id="back-button">&lt; Voltar para a lista</button>
+                <div id="essay-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabNew = document.getElementById('tab-new');
+            const tabMy = document.getElementById('tab-my');
+            const newCorrectionTab = document.getElementById('new-correction-tab');
+            const myEssaysTab = document.getElementById('my-essays-tab');
+            const themeInput = document.getElementById('theme-input');
+            const fileUploadInput = document.getElementById('file-upload-input');
+            const fileInfoContainer = document.getElementById('file-info-container');
+            const submitButton = document.getElementById('submit-button');
+            const correctedTextContent = document.getElementById('corrected-text-content');
+            const errorMessage = document.getElementById('error-message');
+            const essaysList = document.getElementById('essays-list');
+            const noEssaysMessage = document.getElementById('no-essays-message');
+            const essayListContainer = document.getElementById('essay-list-container');
+            const essayDetailContainer = document.getElementById('essay-detail-container');
+            const backButton = document.getElementById('back-button');
+
+            // Webhook URL
+            const webhookUrl = 'https://primary-production-61be.up.railway.app/webhook/redação-corrigida';
+            
+            let essays = [];
+
+            // Função para salvar as redações no localStorage
+            const saveEssays = () => {
+                try {
+                    localStorage.setItem('essays', JSON.stringify(essays));
+                } catch (error) {
+                    console.error("Erro ao salvar no localStorage:", error);
+                }
+            };
+
+            // Função para carregar as redações do localStorage
+            const loadEssays = () => {
+                try {
+                    const savedEssays = localStorage.getItem('essays');
+                    if (savedEssays) {
+                        essays = JSON.parse(savedEssays);
+                        renderEssaysList();
+                    }
+                } catch (error) {
+                    console.error("Erro ao carregar do localStorage:", error);
+                }
+            };
+            
+            // Função para renderizar a lista de redações
+            const renderEssaysList = () => {
+                essaysList.innerHTML = '';
+                if (essays.length === 0) {
+                    noEssaysMessage.style.display = 'block';
+                } else {
+                    noEssaysMessage.style.display = 'none';
+                    essays.forEach((essay, index) => {
+                        const li = document.createElement('li');
+                        li.innerHTML = `<p style="font-weight: 600;">${essay.tema}</p><p style="font-size: 0.9rem; color: #666;">Arquivo: ${essay.fileName}</p>`;
+                        li.addEventListener('click', () => showEssayDetail(essay));
+                        essaysList.appendChild(li);
+                    });
+                }
+            };
+            
+            // Função para exibir o detalhe da redação
+            const showEssayDetail = (essay) => {
+                essayListContainer.style.display = 'none';
+                essayDetailContainer.style.display = 'block';
+                const essayContent = document.getElementById('essay-content');
+                essayContent.innerHTML = `
+                    <h4 style="font-size: 1.1rem; font-weight: bold; color: #333; margin-bottom: 0.5rem;">Tema: ${essay.tema}</h4>
+                    <p style="font-size: 0.9rem; color: #666; margin-bottom: 1rem;">Arquivo original: ${essay.fileName}</p>
+                    <h4 style="font-size: 1.1rem; font-weight: bold; color: var(--positive-color);">Texto Corrigido</h4>
+                    <div style="padding-top: 1rem; border-top: 1px solid #ddd; margin-top: 1rem;">
+                        <p style="line-height: 1.6; white-space: pre-wrap;">${essay.correctedText}</p>
+                    </div>
+                `;
+            };
+
+            // Funções para controle de tabs
+            const showTab = (tabName) => {
+                if (tabName === 'new') {
+                    newCorrectionTab.style.display = 'grid';
+                    myEssaysTab.style.display = 'none';
+                    tabNew.classList.add('active');
+                    tabMy.classList.remove('active');
+                } else {
+                    newCorrectionTab.style.display = 'none';
+                    myEssaysTab.style.display = 'block';
+                    tabMy.classList.add('active');
+                    tabNew.classList.remove('active');
+                    renderEssaysList();
+                }
+            };
+
+            // Event Listeners
+            tabNew.addEventListener('click', () => showTab('new'));
+            tabMy.addEventListener('click', () => showTab('my'));
+            backButton.addEventListener('click', () => {
+                essayDetailContainer.style.display = 'none';
+                essayListContainer.style.display = 'block';
+            });
+
+            fileUploadInput.addEventListener('change', () => {
+                if (fileUploadInput.files.length > 0) {
+                    const file = fileUploadInput.files[0];
+                    fileInfoContainer.innerHTML = `<p>${file.name}</p><button id="remove-file-btn">X</button>`;
+                    document.getElementById('remove-file-btn').addEventListener('click', () => {
+                        fileUploadInput.value = '';
+                        fileInfoContainer.innerHTML = '';
+                        submitButton.disabled = true;
+                    });
+                    submitButton.disabled = false;
+                }
+            });
+
+            submitButton.addEventListener('click', async () => {
+                const tema = themeInput.value;
+                const file = fileUploadInput.files[0];
+
+                if (!tema || !file) {
+                    errorMessage.textContent = "Por favor, preencha o tema e selecione um arquivo.";
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+
+                submitButton.disabled = true;
+                errorMessage.style.display = 'none';
+                correctedTextContent.innerHTML = `<div class="loading-animation"></div><p style="text-align: center; color: var(--secondary-text-color); margin-top: 10px;">Aguardando a correção...</p>`;
+                
+                const formData = new FormData();
+                formData.append('tema', tema);
+                formData.append('file', file);
+
+                try {
+                    const response = await fetch(webhookUrl, {
+                        method: 'POST',
+                        body: formData,
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(errorText || `Erro na resposta do servidor: ${response.statusText}`);
+                    }
+
+                    const correctedText = await response.text();
+                    
+                    // Adiciona a redação ao histórico e salva
+                    essays.push({ tema, fileName: file.name, correctedText, date: new Date().toISOString() });
+                    saveEssays();
+
+                    correctedTextContent.innerHTML = `<p style="line-height: 1.6; white-space: pre-wrap;">${correctedText}</p>`;
+                    
+                } catch (err) {
+                    console.error('Erro ao enviar arquivo:', err);
+                    errorMessage.textContent = `Ocorreu um erro: ${err.message}. Por favor, tente novamente.`;
+                    errorMessage.style.display = 'block';
+                    correctedTextContent.innerHTML = `<p style="text-align: center; color: var(--negative-color);">Ocorreu um erro ao receber a correção.</p>`;
+                } finally {
+                    submitButton.disabled = false;
+                }
+            });
+
+            // Inicia o carregamento do histórico
+            loadEssays();
+        });
+    </script>
+</body>
+</html>
